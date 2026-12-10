@@ -1,2 +1,0 @@
-# Pregunta-
-Para ti 
