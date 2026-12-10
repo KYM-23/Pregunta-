@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una pregunta para ti 💖</title>
+<meta name="claude:search" content="Página romántica con la pregunta ¿Te gusto?, un botón No que se escapa, lluvia de corazones y un regalo: un universo de palabras de amor que se gira con el dedo, con su foto en el centro y una canción.">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{touch-action:manipulation}
+html,body{height:100%;overflow:hidden}
+body{font-family:Roboto,system-ui,sans-serif;background:#f394cc;color:#fff;text-align:center}
+section{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:linear-gradient(#ef84b5,#f7a3d8)}
+[hidden]{display:none!important}
+h1{font-size:clamp(2.2rem,11vw,3.6rem);text-shadow:0 0 18px #fff9;max-width:11em}
+.fila{display:flex;gap:14px}
+button{font:500 1.25rem Roboto,system-ui,sans-serif;color:#fff;background:#fb2a82;border:0;border-radius:99px;padding:16px 0;width:140px;box-shadow:0 8px 24px #d0106055;cursor:pointer}
+#no{transition:left .18s,top .18s;z-index:2}
+#abrir{width:min(280px,80vw);border-radius:22px;font-size:1.5rem;z-index:2}
+.cae{position:fixed;top:-40px;pointer-events:none;animation:cae linear forwards}
+@keyframes cae{to{transform:translateY(110vh) rotate(40deg)}}
+canvas{position:fixed;inset:0;width:100%;height:100%;background:#050005;touch-action:none}
+#repro{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border:1px solid #fff9;border-radius:99px;background:#100010cc;box-shadow:0 0 20px #fb2a82}
+#pausa{width:46px;height:46px;padding:0;flex:none}
+#barra{flex:1;height:6px;border-radius:9px;background:#fff4;overflow:hidden}
+#avance{height:100%;width:0;background:#fb2a82}
+</style>
+</head>
+<body>
+<section id="p1">
+  <h1>¿Te gusto? 💖</h1>
+  <div class="fila"><button id="si">Sí 💘</button><button id="no">No 💔</button></div>
+</section>
+<section id="p2" hidden>
+  <h1>¡Sabía que dirías que sí! 💞</h1>
+  <button id="abrir">🎁 Abre el regalo</button>
+</section>
+<div id="p3" hidden>
+  <canvas id="c" aria-label="Universo de palabras de amor. Arrastra para girarlo."></canvas>
+  <div id="repro"><button id="pausa" aria-label="Pausar o reanudar música">⏸</button><div id="barra"><div id="avance"></div></div><span id="tiempo">0:00</span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const no=$('no');
+function huir(e){
+  e.preventDefault();
+  const w=no.offsetWidth,h=no.offsetHeight;
+  if(no.parentNode!==$('p1')){
+    const hueco=document.createElement('span');hueco.style.width=w+'px';no.after(hueco);
+    const r=no.getBoundingClientRect();
+    Object.assign(no.style,{position:'fixed',left:r.left+'px',top:r.top+'px'});
+    $('p1').append(no);no.offsetWidth;
+  }
+  no.style.left=16+Math.random()*(innerWidth-w-32)+'px';
+  no.style.top=innerHeight*.58+Math.random()*(innerHeight*.35-h)+'px';
+}
+['pointerenter','pointerdown','click'].forEach(t=>no.addEventListener(t,huir));
+
+let lluvia;
+$('si').onclick=()=>{
+  $('p1').hidden=true;$('p2').hidden=false;
+  lluvia=setInterval(()=>{
+    const s=document.createElement('span');s.className='cae';s.textContent='💖';
+    s.style.cssText=`left:${Math.random()*95}vw;font-size:${16+Math.random()*30}px;animation-duration:${3+Math.random()*3}s`;
+    document.body.append(s);setTimeout(()=>s.remove(),6000);
+  },150);
+};
+
+const cancion=new Audio('cancion.mp3');cancion.preload='auto';cancion.loop=true;
+const foto=new Image();foto.src='foto.jpg';
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+cancion.ontimeupdate=()=>{const d=cancion.duration||0;$('avance').style.width=d?cancion.currentTime/d*100+'%':'0';$('tiempo').textContent=mmss(cancion.currentTime)+' / '+mmss(d);};
+cancion.onplay=()=>$('pausa').textContent='⏸';
+cancion.onpause=()=>$('pausa').textContent='▶';
+$('pausa').onclick=()=>cancion.paused?cancion.play():cancion.pause();
+
+const frases=['❤️ Te amo','🌹 Amor eterno','🎁 Mi razón','🌞 Mi sol','💫 Mi cielo','💖 Mi amor','🌎 Mi mundo','💎 Eres todo','🔥 Siempre tú','🎶 Tu risa','🌟 Contigo','🌌 Universo','👑 Mi sueño','🥰 Mi vida','🌈 Alegría','🎇 Brillas','🦋 Libertad','🌠 Estrella'];
+const puntos=Array.from({length:110},(_,i)=>{
+  const a=Math.random()*6.283,y=Math.random()*2-1,r=.45+Math.random()*.75;
+  return{t:frases[i%frases.length],x:Math.cos(a)*r,y:y*1.2,z:Math.sin(a)*r};
+});
+const c=$('c'),x=c.getContext('2d');
+let giro=0,incl=0,zoom=1,W,H;
+function medir(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);}
+const dedos=new Map();
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);dedos.set(e.pointerId,e);};
+c.onpointermove=e=>{
+  const a=dedos.get(e.pointerId);if(!a)return;
+  if(dedos.size>1){
+    const o=[...dedos.values()].find(p=>p.pointerId!==e.pointerId);
+    const d0=Math.hypot(a.clientX-o.clientX,a.clientY-o.clientY),d1=Math.hypot(e.clientX-o.clientX,e.clientY-o.clientY);
+    if(d0)zoom=Math.min(2.5,Math.max(.5,zoom*d1/d0));
+  }else{
+    giro+=(e.clientX-a.clientX)*.006;
+    incl=Math.max(-.8,Math.min(.8,incl+(e.clientY-a.clientY)*.004));
+  }
+  dedos.set(e.pointerId,e);
+};
+document.addEventListener('gesturestart',e=>e.preventDefault());
+c.onpointerup=c.onpointercancel=e=>dedos.delete(e.pointerId);
+
+function pintar(){
+  if(!dedos.size)giro+=.003;
+  x.fillStyle='#050005';x.fillRect(0,0,W,H);
+  const cx=W/2,cy=H*.46;
+  const g=x.createRadialGradient(cx,cy,10,cx,cy,W*.6*zoom);
+  g.addColorStop(0,'#ff8a1f');g.addColorStop(.4,'#d71f00aa');g.addColorStop(1,'#0000');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  const vista=puntos.map(p=>{
+    const X=p.x*Math.cos(giro)-p.z*Math.sin(giro),Z=p.x*Math.sin(giro)+p.z*Math.cos(giro);
+    const Y=p.y*Math.cos(incl)+Z*Math.sin(incl),Z2=Z*Math.cos(incl)-p.y*Math.sin(incl);
+    return{t:p.t,X,Y,Z:Z2,k:2.4/(2.4+Z2)};
+  }).sort((a,b)=>b.Z-a.Z);
+  let planeta=false;
+  const R=Math.min(W*.24,120)*zoom;
+  const bola=()=>{
+    x.save();x.globalAlpha=1;x.shadowColor='#ff7a3c';x.shadowBlur=30;
+    x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle='#080004';x.fill();x.clip();
+    if(foto.complete&&foto.naturalWidth)x.drawImage(foto,cx-R,cy-R,R*2,R*2);
+    x.restore();
+    x.lineWidth=3;x.strokeStyle='#ffb3d6';x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();
+    planeta=true;
+  };
+  x.textAlign='center';
+  for(const p of vista){
+    if(!planeta&&p.Z<0)bola();
+    x.globalAlpha=Math.max(.35,Math.min(1,p.k-.2));
+    x.font=`700 ${15*p.k*zoom}px Roboto,system-ui,sans-serif`;
+    x.fillStyle='#fff';x.shadowColor='#ff4da6';x.shadowBlur=8;
+    const px=cx+p.X*W*.55*p.k*zoom,py=cy+p.Y*H*.34*p.k*zoom;
+    if(planeta&&Math.hypot(px-cx,py-cy)<R+30)x.globalAlpha=.12;
+    x.fillText(p.t,px,py);
+  }
+  if(!planeta)bola();
+  x.globalAlpha=1;
+  requestAnimationFrame(pintar);
+}
+
+$('abrir').onclick=()=>{
+  clearInterval(lluvia);
+  document.querySelectorAll('.cae').forEach(e=>e.remove());
+  $('p2').hidden=true;$('p3').hidden=false;
+  medir();addEventListener('resize',medir);pintar();
+  cancion.play().catch(()=>{});
+};
+</script>
+</body>
+</html>
